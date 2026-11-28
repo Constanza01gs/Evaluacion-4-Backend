@@ -6,8 +6,10 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
+from gestion.fitlife_s3_static import recurso_estatico_s3
 
 urlpatterns = [
+    path('s3-static/<path:ruta>', recurso_estatico_s3),
     # Panel de administración de Django
     path('admin/', admin.site.urls),
 

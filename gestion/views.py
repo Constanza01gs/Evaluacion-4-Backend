@@ -2979,7 +2979,10 @@ class S3RecursoAPIView(APIView):
                 )
                 return Response({'bucket': bucket, 'key': key, 'presigned_url': url}, status=status.HTTP_200_OK)
 
-            objetos = s3.list_objects_v2(Bucket=bucket).get('Contents', [])
+            objetos = s3.list_objects_v2(
+                Bucket=bucket,
+                ExpectedBucketOwner='753350049938',
+            ).get('Contents', [])
             archivos = [
                 {'key': obj['Key'], 'size': obj['Size'], 'last_modified': obj['LastModified'].isoformat()}
                 for obj in objetos
@@ -3000,6 +3003,7 @@ class S3RecursoAPIView(APIView):
         try:
             s3.put_object(
                 Bucket=bucket,
+                ExpectedBucketOwner='753350049938',
                 Key=nombre,
                 Body=contenido.encode('utf-8'),
                 ContentType='text/plain; charset=utf-8',

@@ -121,7 +121,7 @@ USE_TZ = True
 
 
 # Archivos estáticos y multimedia
-STATIC_URL = '/static/'
+STATIC_URL = '/s3-static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
