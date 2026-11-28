@@ -20,6 +20,7 @@ def recurso_estatico_s3(request, ruta):
         objeto = s3.get_object(
             Bucket=settings.AWS_S3_BUCKET_NAME,
             Key=clave,
+            ExpectedBucketOwner="753350049938",
         )
     except ClientError as error:
         codigo = error.response.get("Error", {}).get("Code", "")
