@@ -151,7 +151,8 @@ urlpatterns = [
     path('api/reservas/<int:reserva_id>/confirmar-asistencia/', views.confirmar_asistencia_api_view, name='api_confirmar_asistencia'),
     path('api/aforo/', views.AforoAPIView.as_view(), name='api_aforo'),
     path('api/salas/disponibilidad/', views.DisponibilidadClasesAPIView.as_view(), name='api_disponibilidad_clases'),
-
+    path('api/recursos-s3/', views.S3RecursoAPIView.as_view(), name='api_recursos_s3'),
+    
     # Endpoints de Autenticación JWT
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

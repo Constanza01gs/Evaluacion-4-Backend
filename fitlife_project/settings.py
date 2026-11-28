@@ -36,6 +36,7 @@ INSTALLED_APPS = [
 
     # Librerías de terceros requeridas
     'rest_framework',
+    'corsheaders',
 
     # Aplicación principal del gimnasio FitLife
     'gestion.apps.GestionConfig',
@@ -45,6 +46,7 @@ MIDDLEWARE = [
     'gestion.middleware.PaginaNoEncontradaMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -159,6 +161,13 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
+
+# Configuración de CORS para integración Frontend <-> API
+CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'True').lower() in ('true', '1', 't', 'yes')
+
+# Configuración de Amazon S3
+AWS_S3_BUCKET_NAME = os.getenv('AWS_S3_BUCKET_NAME', 'fitlife-recursos-2026')
+AWS_S3_REGION_NAME = os.getenv('AWS_S3_REGION_NAME', 'us-east-1')
 
 # Seguridad para el despliegue en AWS con HTTPS
 if not DEBUG:

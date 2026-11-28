@@ -2955,6 +2955,69 @@ class RegistroAccesoViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [PersonalFitLife]
 
 
+class S3RecursoAPIView(APIView):
+    """
+    Endpoint GET/POST /api/recursos-s3/
+    Demuestra integración segura con Amazon S3 (SSE-S3 + IAM Role + URL prefirmada).
+    """
+    permission_classes = [PersonalFitLife]
+
+    def get(self, request):
+        import boto3
+        from botocore.exceptions import ClientError
+
+        bucket = settings.AWS_S3_BUCKET_NAME
+        key = request.query_params.get('key')
+        s3 = boto3.client('s3', region_name=settings.AWS_S3_REGION_NAME)
+
+        try:
+            if key:
+                url = s3.generate_presigned_url(
+                    'get_object',
+                    Params={'Bucket': bucket, 'Key': key},
+                    ExpiresIn=300,
+                )
+                return Response({'bucket': bucket, 'key': key, 'presigned_url': url}, status=status.HTTP_200_OK)
+
+            objetos = s3.list_objects_v2(Bucket=bucket).get('Contents', [])
+            archivos = [
+                {'key': obj['Key'], 'size': obj['Size'], 'last_modified': obj['LastModified'].isoformat()}
+                for obj in objetos
+            ]
+            return Response({'bucket': bucket, 'archivos': archivos}, status=status.HTTP_200_OK)
+        except ClientError as exc:
+            return Response({'detail': str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+
+    def post(self, request):
+        import boto3
+        from botocore.exceptions import ClientError
+
+        bucket = settings.AWS_S3_BUCKET_NAME
+        nombre = request.data.get('nombre', 'recurso-fitlife.txt').strip() or 'recurso-fitlife.txt'
+        contenido = request.data.get('contenido', 'Recurso de prueba FitLife almacenado con cifrado SSE-S3.')
+
+        s3 = boto3.client('s3', region_name=settings.AWS_S3_REGION_NAME)
+        try:
+            s3.put_object(
+                Bucket=bucket,
+                Key=nombre,
+                Body=contenido.encode('utf-8'),
+                ContentType='text/plain; charset=utf-8',
+                ServerSideEncryption='AES256',
+            )
+            url = s3.generate_presigned_url(
+                'get_object',
+                Params={'Bucket': bucket, 'Key': nombre},
+                ExpiresIn=300,
+            )
+            return Response(
+                {'mensaje': 'Archivo guardado en S3 con cifrado SSE-S3.', 'key': nombre, 'presigned_url': url},
+                status=status.HTTP_201_CREATED,
+            )
+        except ClientError as exc:
+            return Response({'detail': str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+        
+
 # ------------------------------------------------------------------------------
 # Vista de Error 404 Personalizada
 # ------------------------------------------------------------------------------
